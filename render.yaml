@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: app-ce-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: DEBUG
+        value: "0"
+      - key: ALLOWED_HOSTS
+        value: app-ce-api.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://app-ce-web.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://app-ce-api.onrender.com,https://app-ce-web.onrender.com
+      - key: SECRET_KEY
+        generateValue: true
+
+  - type: web
+    name: app-ce-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://app-ce-api.onrender.com
